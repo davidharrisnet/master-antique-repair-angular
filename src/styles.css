@@ -1,0 +1,6 @@
+nav { display: flex; gap: 1rem; padding: .5rem 1rem; background: #f0e9dc; align-items: center; }
+.body-content { padding: 1rem; max-width: 60rem; margin: 0 auto; }
+.ticket { border: 1px solid #ccc; padding: .5rem 1rem; margin: .5rem 0; }
+.error { color: #a00; }
+textarea { display: block; width: 100%; min-height: 5rem; }
+table { border-collapse: collapse; } td { padding: .2rem .6rem; border-bottom: 1px solid #eee; }
