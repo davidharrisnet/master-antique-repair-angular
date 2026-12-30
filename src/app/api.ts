@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
-export interface UserRef { id: number; userName: string; deleted: boolean; }
+export interface UserRef { id: number; userName: string; deleted: boolean; role: 'CUSTOMER' | 'EMPLOYEE' | 'MANAGER'; }
+export interface Person { id: number; userName: string; deleted: boolean; createdAt: string; }
 export interface CommentDto { id: number; author: UserRef; text: string; createdAt: string; }
 export interface TicketDto {
   id: number; state: 'SUBMITTED' | 'INPROGRESS' | 'COMPLETED'; description: string;
@@ -40,6 +41,8 @@ export class Api {
   ticket(id: number) { return this.http.get<TicketDto>(`/api/tickets/${id}`); }
   employees() { return this.http.get<UserRef[]>('/api/employees'); }
   customers() { return this.http.get<UserRef[]>('/api/customers'); }
+  employee(id: number) { return this.http.get<Person>(`/api/employees/${id}`); }
+  customer(id: number) { return this.http.get<Person>(`/api/customers/${id}`); }
   employeeTickets(id: number) { return this.http.get<TicketDto[]>(`/api/employees/${id}/tickets`); }
   customerTickets(id: number) { return this.http.get<TicketDto[]>(`/api/customers/${id}/tickets`); }
   searchComments(q: string) { return this.http.get<CommentSearchResult[]>('/api/comments', { params: new HttpParams().set('q', q) }); }

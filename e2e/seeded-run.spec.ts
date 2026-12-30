@@ -68,8 +68,10 @@ test('manager: the untouched seed shows the legacy golden numbers', async ({ pag
   await expect(page.locator('table tr')).toHaveCount(10);
   await page.locator('select[name=size]').selectOption({ label: '20' });
   await expect(page.getByText('Page 1 of 4')).toBeVisible();
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByText('Page 4 of 4')).toBeVisible();
+  for (let i = 2; i <= 4; i++) {
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByText(`Page ${i} of 4`)).toBeVisible(); // Next moves on from the page last shown, so wait for it
+  }
   await expect(page.locator('table tr')).toHaveCount(17);
 
   // Every seeded completion and comment falls inside the 7-day window.
@@ -89,6 +91,11 @@ test('manager: the untouched seed shows the legacy golden numbers', async ({ pag
   await expect(page.locator('section.ticket')).toHaveCount(4);
   await page.getByRole('button', { name: 'employee1', exact: true }).click();
   await expect(page.locator('section.ticket')).toHaveCount(6);
+
+  await expect(page.locator('main p', { hasText: /^Created \d+\/\d+\/\d{4} / })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Unassigned' }).click();
+  await expect(page.locator('section.ticket')).toHaveCount(8);
+  await expect(page.locator('section.ticket', { hasText: 'Customer: customer' })).toHaveCount(8);
 
   await page.getByRole('button', { name: 'Comment search' }).click();
   await page.getByLabel('Text', { exact: true }).fill('drawer pull');

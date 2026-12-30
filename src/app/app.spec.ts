@@ -6,6 +6,7 @@ import { Api, TicketDto } from './api';
 import { Session, identityInterceptor, roleGuard } from './session';
 import { CustomerView } from './customer-view';
 import { EmployeeView } from './employee-view';
+import { ManagerView } from './manager-view';
 import { SubmitRepair } from './submit-repair';
 import { TicketList } from './tickets';
 import { routes } from './app.routes';
@@ -17,7 +18,7 @@ function setup() {
   return TestBed.inject(HttpTestingController);
 }
 const ticket = (o: Partial<TicketDto> = {}): TicketDto => ({
-  id: 7, state: 'SUBMITTED', description: 'clock', customer: { id: 1, userName: 'alice', deleted: false }, assignee: null,
+  id: 7, state: 'SUBMITTED', description: 'clock', customer: { id: 1, userName: 'alice', deleted: false, role: 'CUSTOMER' }, assignee: null,
   submittedDate: null, assignedDate: null, completedDate: null, comments: [], ...o,
 });
 
@@ -101,10 +102,34 @@ describe('pages', () => {
     expect(el.textContent).toContain('<img src=x onerror=alert(1)>');
   });
 
+  it('lists employee and customer comments apart, with the time', async () => {
+    setup();
+    const f = TestBed.createComponent(TicketList);
+    const at = '2026-12-13T09:05:59';
+    f.componentRef.setInput('tickets', [ticket({ comments: [
+      { id: 1, author: { id: 5, userName: 'cust', deleted: false, role: 'CUSTOMER' }, text: 'thanks', createdAt: at },
+      { id: 2, author: { id: 2, userName: 'emp', deleted: false, role: 'EMPLOYEE' }, text: 'done', createdAt: at }] })]);
+    await f.whenStable();
+    const parts = [...(f.nativeElement as HTMLElement).querySelectorAll('h4, p.comment')].map(e => e.textContent!.replace(/\s+/g, ' ').trim());
+    expect(parts).toEqual(['Employee Comments', 'emp: done (12/13/2026 9:05 AM)', 'Customer Comments', 'cust: thanks (12/13/2026 9:05 AM)']);
+  });
+
+  it('RULE-050: the manager sees unassigned tickets only, with the customer', async () => {
+    const http = setup();
+    const f = TestBed.createComponent(ManagerView);
+    f.componentInstance.show('Unassigned');
+    http.expectOne('/api/tickets').flush([ticket(),
+      ticket({ id: 8, description: 'taken', assignee: { id: 2, userName: 'emp', deleted: false, role: 'EMPLOYEE' } })]);
+    await f.whenStable();
+    const text = (f.nativeElement as HTMLElement).textContent!;
+    expect(text).toContain('Customer: alice');
+    expect(text).not.toContain('taken');
+  });
+
   it('shows (unassigned) and the Deleted label', async () => {
     setup();
     const f = TestBed.createComponent(TicketList);
-    f.componentRef.setInput('tickets', [ticket({ customer: { id: 1, userName: 'gone', deleted: true } })]);
+    f.componentRef.setInput('tickets', [ticket({ customer: { id: 1, userName: 'gone', deleted: true, role: 'CUSTOMER' } })]);
     await f.whenStable();
     const text = (f.nativeElement as HTMLElement).textContent!;
     expect(text).toContain('(unassigned)');

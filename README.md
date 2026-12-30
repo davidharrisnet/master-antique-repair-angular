@@ -2,7 +2,7 @@
 
 Angular front end for the Spring/Angular conversion of Master Antique Repair (step 2, with `../master-antique-repair-spring`). Angular 22, standalone components and signals. Built on Node 24 (Node 21 is too old for the current CLI).
 
-**Status (2026-12-29):** customer, employee and manager screens against the Spring API, with unit tests (9 passing) and an end-to-end run against the live Spring API loaded with the legacy regression seed (4 passing, see below). Not done: account management screens (add/edit/delete users; waits for the security stage), real sign-in, charts (metrics are tables), visual comparison, the BFF session cookie and CSRF handling.
+**Status (2026-12-29):** customer, employee and manager screens against the Spring API, with unit tests (11 passing) and an end-to-end run against the live Spring API loaded with the legacy regression seed (4 passing, see below). Not done: account management screens (add/edit/delete users; waits for the security stage), real sign-in, charts (metrics are tables), visual comparison, the BFF session cookie and CSRF handling.
 
 **Temporary sign-in.** `src/app/session.ts` holds a test identity (user id and role) in memory and an interceptor sends it as `X-Test-User-Id` / `X-Test-Role`, which only the API's `test-identity` profile accepts. It is replaced by the Cognito/BFF session cookie. Route guards are UX only; the API enforces roles.
 
